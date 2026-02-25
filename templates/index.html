@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>ShadowNet AI Dashboard</title>
+
+<link rel="stylesheet" href="/static/style.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🛡 ShadowNet AI Cybersecurity Dashboard</h1>
+
+<div class="input-box">
+
+<input id="email" placeholder="Enter Email">
+
+<input id="password" placeholder="Enter Password">
+
+<input id="url" placeholder="Enter URL">
+
+<button onclick="scan()">Scan Digital Shadow</button>
+
+<button onclick="loadHistory()">View History</button>
+
+</div>
+
+
+<div class="dashboard">
+
+<div class="card">
+
+<h3>Risk Score</h3>
+<p id="risk_score">0</p>
+
+</div>
+
+<div class="card">
+
+<h3>Threat Level</h3>
+<p id="threat">NONE</p>
+
+</div>
+
+<div class="card">
+
+<h3>Phishing Status</h3>
+<p id="phishing">UNKNOWN</p>
+
+</div>
+
+<div class="card">
+
+<h3>Exposure Level</h3>
+<p id="exposure">0</p>
+
+</div>
+
+</div>
+
+
+<h2>AI Security Assistant</h2>
+
+<div class="chat-box">
+
+<input id="chat_input" placeholder="Ask ShadowNet AI...">
+
+<button onclick="chat()">Ask</button>
+
+<p id="chat_reply"></p>
+
+</div>
+
+
+<h2>Scan History</h2>
+
+<div id="history"></div>
+
+
+</div>
+
+
+<script>
+
+
+async function scan(){
+
+try{
+
+const res = await fetch("/scan",{
+
+method:"POST",
+
+headers:{"Content-Type":"application/json"},
+
+body:JSON.stringify({
+
+email:document.getElementById("email").value,
+
+password:document.getElementById("password").value,
+
+url:document.getElementById("url").value
+
+})
+
+})
+
+const data = await res.json()
+
+document.getElementById("risk_score").innerText = data.risk_score
+
+document.getElementById("threat").innerText = data.threat
+
+document.getElementById("phishing").innerText = data.phishing_status
+
+document.getElementById("exposure").innerText = data.exposure
+
+}catch(error){
+
+console.log(error)
+
+}
+
+}
+
+
+
+async function chat(){
+
+try{
+
+const res = await fetch("/chat",{
+
+method:"POST",
+
+headers:{"Content-Type":"application/json"},
+
+body:JSON.stringify({
+
+message:document.getElementById("chat_input").value
+
+})
+
+})
+
+const data = await res.json()
+
+document.getElementById("chat_reply").innerText = data.response
+
+}catch(error){
+
+console.log(error)
+
+}
+
+}
+
+
+
+async function loadHistory(){
+
+try{
+
+const res = await fetch("/history")
+
+const data = await res.json()
+
+let html=""
+
+data.forEach(item=>{
+
+html+=`
+
+<div class="card">
+
+Email: ${item.email}<br>
+
+Risk Score: ${item.risk_score}<br>
+
+Threat: ${item.threat}<br>
+
+Time: ${item.time}
+
+</div>
+
+`
+
+})
+
+document.getElementById("history").innerHTML=html
+
+}catch(error){
+
+console.log(error)
+
+}
+
+}
+
+
+</script>
+
+
+</body>
+</html>
